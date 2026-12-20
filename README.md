@@ -2,7 +2,7 @@
 
 Módulo de campanha para Foundry VTT 14 (aceita o 13) e Skyfall RPG. O Coliseu de Kravokia é uma dimensão de bolso: áreas de convivência conectam portais para as arenas. Conteúdo autoral, não uma declaração de cânone do cenário.
 
-**Versão 0.12.2.** Manifesto para instalar ou atualizar pelo Foundry Server: https://github.com/yurisatelite/quedaco-teatro/releases/latest/download/module.json. Publicar a versão não instala a atualização automaticamente no servidor.
+**Versão 0.12.3.** Manifesto para instalar ou atualizar pelo Foundry Server: https://github.com/yurisatelite/quedaco-teatro/releases/latest/download/module.json. Publicar a versão não instala a atualização automaticamente no servidor.
 
 ## Fluxo enxuto
 
