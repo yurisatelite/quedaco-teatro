@@ -8,7 +8,7 @@ import {installVendors} from './vendors.mjs';
 export function createTheatreApp(store) {
   return class TheatreApp extends foundry.applications.api.ApplicationV2 {
     static DEFAULT_OPTIONS = {id:ID,classes:['quedaco-teatro'],window:{title:'QT.Title',icon:'fa-solid fa-masks-theater',resizable:true},position:{width:1120,height:790}};
-    tab='overview'; category='place'; query=''; preview=false; notice=''; busy=false; dirty=false; revision=0;
+    tab='join'; category='place'; query=''; preview=false; notice=''; busy=false; dirty=false; revision=0;
     async _renderHTML() {
       const gm=game.user.isGM, published=store.published();
       const source=gm?syncParticipants(restoreCircuitLinks(store.read(),game.actors),game.actors):null;
@@ -71,7 +71,7 @@ export function createTheatreApp(store) {
           if(!await this.discard())return;
           if(action==='tab')this.tab=id;
           if(action==='category'){this.category=id;this.query='';}
-          if(action==='preview'){if(!game.user.isGM)return;this.preview=!this.preview;this.tab='overview';}
+          if(action==='preview'){if(!game.user.isGM)return;this.preview=!this.preview;this.tab='join';}
         }else if(action==='refresh-member') {await this.render({force:true});return;
         }else{
           this.requireGM();
@@ -221,7 +221,9 @@ export function createTheatreApp(store) {
             Object.assign(s,{crowd,mood:required(values.mood),currency:required(values.currency),announcement:values.announcement,notes:values.notes});
           }
         },this.revision);
-        this.dirty=false;this.notice='Salvo na direção. Use “Mostrar para os jogadores” para atualizar o cartaz.';
+        const announce=action==='circuit-events'&&Boolean(store.published());
+        if(announce)await store.publish();
+        this.dirty=false;this.notice=announce?'Luta aberta. Os jogadores já podem apostar.':action==='circuit-events'?'Luta aberta. Use “Mostrar para os jogadores” para liberar as apostas.':'Salvo na direção. Use “Mostrar para os jogadores” para atualizar o cartaz.';
         await this.render({force:true});
       }finally{this.busy=false;}
     }

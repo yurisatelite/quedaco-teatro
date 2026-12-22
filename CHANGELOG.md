@@ -1,3 +1,8 @@
+# 0.13.0
+
+- A janela passa a ter só **Participar** e **Apostar**. Dossiê, Equipes, Jogos, Visão geral e as outras modalidades saem da interface, sem apagar dados.
+- Corrige o cabeçalho ciano ilegível: o QUEDAÇO — Tabelas usa as mesmas classes `qt-` sem escopo. O CSS do Teatro agora é todo escopado em `.quedaco-teatro`.
+
 # 0.12.0
 
 - Equipes em cards verticais recolhíveis, criação em destaque, edição de integrantes e exclusão de registros sem apagar Actors ou histórico. Limite de cinco membros, ameaças excluídas e entrada de jogadores em equipes de NPCs somente com autorização do mestre.

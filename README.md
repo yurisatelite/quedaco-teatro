@@ -6,16 +6,14 @@ Módulo de campanha para Foundry VTT 14 (aceita o 13) e Skyfall RPG. O Coliseu d
 
 ## Fluxo enxuto
 
-Somente **Duelo do Anel** começa disponível. As outras modalidades permanecem na gaveta de jogos desativados; registros e mapas antigos são preservados. O Dossiê é a última opção e fica reservado ao mestre. Praça das Caravanas, mercado e guichês são referências narrativas do espaço central, não mapas exploráveis prontos.
+A janela tem só duas abas, para o mestre e para os jogadores:
 
-Abra pelo botão do Teatro no diretório de diários, pela ferramenta de máscaras ou pela macro `game.modules.get('quedaco-teatro').api.openTheatre()`.
+- **Participar.** O jogador se inscreve (10 pilas, uma única vez). O mestre vê os inscritos, abre uma luta um contra um (Duelo do Anel) com o prêmio em texto, encerra as apostas e clica em **Venceu**. O prêmio é entregue pelo mestre na ficha do vencedor.
+- **Apostar.** O jogador inscrito aposta de 1 a 100 pilas e, depois do resultado, resgata o ganho. O mestre acompanha as apostas.
 
-1. Prepare as fichas e imagens, se necessário, no Dossiê.
-2. Em **Equipes**, abra um card para editar integrantes. O card verde cria uma equipe nova.
-3. Em **Provas**, escolha os duelistas diretamente ou use equipes com NPCs vinculados. É possível gerar de uma a quatro provas de NPCs.
-4. Publique com **Mostrar para os jogadores**. Jogadores inscritos podem apostar em **Minhas apostas**.
-5. Encerre apostas e conduza a prova na mesa ou use **Sortear e finalizar** nas simulações.
-6. A prova encerrada sai da programação ativa e fica em **Provas finalizadas**. Os jogadores consultam e resgatam seus bilhetes.
+Abra pelo botão do Teatro no diretório de diários, pela ferramenta de máscaras ou pela macro `game.modules.get('quedaco-teatro').api.openTheatre()`. Use **Mostrar para os jogadores** antes de começar.
+
+Dossiê, Equipes, Jogos e as demais modalidades ficam guardados fora da interface. Os dados continuam salvos. As seções abaixo descrevem também esses recursos guardados.
 
 ## Equipes e inscrições
 

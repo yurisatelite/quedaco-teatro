@@ -62,11 +62,32 @@ test('vínculos recuperados usam a chave do modelo mesmo após mudar o nome',()=
 test('provas encerradas saem do início; equipe sem elenco/fama e resgate disponível após remoção',()=>{
  const s=normalizeState(initialState(CATALOG));addTeam(s,{name:'Vazia'});
  const ev=createCircuitEvent(s,{game:'Duelo do Anel',duelSide0ActorId:'a',duelSide1ActorId:'b'},{actors:[actor('a'),actor('b')]});settleEvent(s,ev.id,0);
- const home=renderView({state:s,gm:true});assert.doesNotMatch(home,/qt-event-tile/);
- const events=renderView({state:s,gm:true,tab:'events'});assert.match(events,/qt-finished"><summary>Provas finalizadas · 1/);
- const teams=renderView({state:s,gm:true,tab:'teams'});assert.match(teams,/Equipe vazia/);assert.doesNotMatch(teams,/nenhuma criação pendente|name="role"|Fama|data-qt-action="fame"/);
+ const home=renderView({state:s,gm:true});assert.match(home,/qt-finished" open><summary>Lutas encerradas · 1/);assert.match(home,/Vencedor: a/);assert.match(home,/data-qt-action="open-actor"/);
+ const teams=renderView({full:true,state:s,gm:true,tab:'teams'});assert.match(teams,/Equipe vazia/);assert.doesNotMatch(teams,/nenhuma criação pendente|name="role"|Fama|data-qt-action="fame"/);
  s.bets=[{id:'old',actorId:'player',eventId:ev.id,stake:10,status:'won',payout:20}];
- const history=renderView({state:publicState(s),tab:'my-bets',actors:[{id:'player',items:[],cash:20}]});assert.match(history,/Resgatar ganhos em dinheiro/);assert.doesNotMatch(history,/data-qt-bet/);
+ const history=renderView({state:publicState(s),tab:'bets',actors:[{id:'player',name:'P',items:[],cash:20}]});assert.match(history,/Resgatar ganhos em dinheiro/);assert.doesNotMatch(history,/data-qt-bet/);
+});
+
+test('a janela mostra só Participar e Apostar, do mestre e do jogador',()=>{
+ const s=normalizeState(initialState(CATALOG)),actors=[actor('a'),actor('b'),actor('player',true)].map(a=>({...a,player:a.hasPlayerOwner,cash:120}));
+ s.memberships=[{actorId:'player',name:'player'}];
+ for(const gm of [true,false]){
+  const html=renderView({state:gm?s:publicState(s),gm,actors});
+  assert.deepEqual([...html.matchAll(/data-qt-action="tab" data-id="([^"]+)"/g)].map(m=>m[1]),['join','bets']);
+  assert.doesNotMatch(html,/Dossiê|Jogos|Corrida|Equipes/);
+ }
+ const gm=renderView({state:s,gm:true,actors});
+ assert.match(gm,/Inscritos para lutar · 1/);assert.match(gm,/data-qt-form="circuit-events"/);assert.match(gm,/<select required name="duelSide0ActorId">/);
+ const ev=createCircuitEvent(s,{game:'Duelo do Anel',mode:'table',reward:'Espada curta',duelSide0ActorId:'player',duelSide1ActorId:'b'},{actors});
+ const open=renderView({state:s,gm:true,actors});assert.match(open,/Venceu: player/);assert.match(open,/Venceu: b/);assert.match(open,/Espada curta/);
+ const player=renderView({state:publicState(s),actors:[actors[2]],tab:'bets'});assert.match(player,/data-qt-bet/);assert.doesNotMatch(player,/data-qt-action="settle"/);
+ settleEvent(s,ev.id,1);assert.match(renderView({state:s,gm:true,actors}),/Vencedor: b/);
+});
+
+test('jogador sem inscrição só vê o botão de participar',()=>{
+ const s=normalizeState(initialState(CATALOG));createCircuitEvent(s,{game:'Duelo do Anel',duelSide0ActorId:'a',duelSide1ActorId:'b'},{actors:[actor('a'),actor('b')]});
+ const html=renderView({state:publicState(s),actors:[{...actor('player',true),cash:30}]});
+ assert.match(html,/value="register"/);assert.doesNotMatch(html,/qt-event-tile/);
 });
 
 test('44 retratos únicos existem; atualização preserva imagem personalizada e corrige tokens antigos',async()=>{

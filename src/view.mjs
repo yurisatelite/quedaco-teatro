@@ -1,9 +1,12 @@
 import {escape as e, money, reputation} from './model.mjs';
+import {simpleView} from './simple-view.mjs';
 import {membershipPanel} from './member-view.mjs';
 import {gameCards,eventCards,eventBuilder,bettorTiles,playerBetForms,eventsPanel} from './circuit-view.mjs';
 import {teamCards} from './team-view.mjs';
 import {vendorPanel} from './vendors.mjs';
 export function renderView(options){
+  // A janela mostra só Participar e Apostar. A interface completa fica guardada atrás de `full`.
+  if(!options.full)return simpleView(options);
   let html=renderLegacyView(options);const {state:s,gm=false,preview=false,tab='overview',notice='',actors=[]}=options;
   if(!s)return html;const manage=gm&&!preview;
   const allowed=manage||preview||actors.some(a=>s.memberships?.some(m=>m.actorId===a.id)),canSeeBets=allowed||actors.some(a=>(s.playerBets??s.bets??[]).some(b=>b.actorId===a.id));
