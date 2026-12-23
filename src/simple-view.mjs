@@ -28,14 +28,15 @@ function fightControls(ev){
   const id=`data-id="${e(ev.id)}"`;
   const winners=ev.sides.map((name,side)=>btn('settle',`Venceu: ${e(name)}`,`${id} data-winner="${side}" class="qt-primary"`)).join('');
   const sceneId=ev.duel?.sceneId??ev.battle?.sceneId;
-  const map=(ev.duel?btn('prepare-duel',sceneId?'Remontar o Anel':'Montar o Anel (mapa e iniciativa)',id):'')+(sceneId?btn('open-arena','Abrir mapa',id):'');
-  return `<div class="qt-actions">${ev.status==='open'?btn('lock','Encerrar apostas',id):''}${map}</div><div class="qt-actions">${winners}${btn('settle','Anular luta',`${id} data-winner="void"`)}</div>`;
+  const map=(ev.duel&&ev.status!=='live'?btn('prepare-duel',sceneId?'Remontar o Anel':'Montar o Anel (mapa e iniciativa)',id):'')+(sceneId?btn('open-arena','Abrir mapa',id):'');
+  const fight=!ev.duel?'':ev.status==='live'?(ev.duel.combatId?btn('replay-intro','Repetir apresentação',id):''):btn('fight','FIGHT! · Começar a luta',`${id} class="qt-primary qt-fight-button"`);
+  return `<div class="qt-actions">${fight}${ev.status==='open'?btn('lock','Encerrar apostas',id):''}${map}</div><div class="qt-actions">${winners}${btn('settle','Anular luta',`${id} data-winner="void"`)}</div>`;
 }
 
 function newFight(s,actors){
   if(!s.entries.some(r=>r.category==='game'&&r.name===DUEL&&r.revealed))return `<article class="qt-card"><p>O ${DUEL} está desativado.</p>${btn('toggle-game','Reativar o duelo','data-id="duelo" class="qt-primary"')}</article>`;
   const selectors=duelistSelectors(s,actors).replaceAll('<select ','<select required ').replaceAll('Automático · NPC da equipe','Escolha quem luta').replaceAll('Duelista ','Lutador ');
-  return `<form data-qt-form="circuit-events" class="qt-builder"><h3>Abrir uma luta</h3><input type="hidden" name="game" value="${DUEL}"><input type="hidden" name="mode" value="table"><input type="hidden" name="count" value="1">${selectors}<label>Prêmio do vencedor (pilas ou itens)<input name="reward" maxlength="200" placeholder="60 pilas"></label><button type="submit" class="qt-primary">Abrir luta</button></form>`;
+  return `<form data-qt-form="circuit-events" class="qt-builder"><h3>Abrir uma luta</h3><input type="hidden" name="game" value="${DUEL}"><input type="hidden" name="mode" value="table"><input type="hidden" name="count" value="1">${selectors}<label>Prêmio do vencedor (pilas ou itens)<input name="reward" maxlength="200" placeholder="60 pilas"></label><div class="qt-actions"><button type="submit" class="qt-primary">Abrir luta para apostas</button><button type="submit" name="start" value="fight" class="qt-primary qt-fight-button">FIGHT! · Lutar agora</button></div></form>`;
 }
 
 function joinTab(s,{manage,preview,registered,actors}){

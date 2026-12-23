@@ -54,12 +54,31 @@ async function tokenSource(actor,{x,y,side,eventId}){
   return source;
 }
 
+// O Foundry 14 guarda o mapa no primeiro nível da cena e ignora `background` na criação.
+const usesLevels=game=>Number(game.release?.generation)>=14;
+const sceneImage=(src,game)=>({
+  // Plateia não tem Token: sem isto, quem só assiste vê o mapa todo preto.
+  tokenVision:false,
+  ...(usesLevels(game)?{levels:[{_id:'defaultLevel0000',name:'Arena',background:{src}}]}:{background:{src}})
+});
+
+/** Cenas criadas por versões anteriores no Foundry 14 ficaram sem imagem. */
+async function restoreSceneImage(scene,game){
+  if(!usesLevels(game))return;
+  const flags=scene.flags?.[ID]??{};
+  const config=[DUEL_MAP,ARENA_MAP].find(map=>map.id===flags.arena?.mapId)??GAME_MAPS[flags.gameScene?.gameId];
+  const level=rows(scene.levels)[0];
+  if(!config||!level||level.background?.src)return;
+  await scene.updateEmbeddedDocuments('Level',[{_id:level.id,'background.src':config.src}]);
+  await scene.update({tokenVision:false});
+}
+
 async function ensureScene(event,config,{game,SceneClass}){
   const existing=(event.battle?.sceneId??event.duel?.sceneId)&&actorById(game.scenes,event.battle?.sceneId??event.duel?.sceneId);
   if(existing)return existing;
   const Source=SceneClass??globalThis.Scene??globalThis.foundry?.documents?.Scene;
   if(!Source?.create)throw Error('A API de Cenas do Foundry não está disponível.');
-  return Source.create({name:`${event.name} · ${config.title}`,width:config.width,height:config.height,padding:0.1,grid:{type:1,size:config.grid,distance:1,units:'m'},background:{src:config.src},navigation:false,flags:{[ID]:{arena:{eventId:event.id,mapId:config.id}}}});
+  return Source.create({name:`${event.name} · ${config.title}`,width:config.width,height:config.height,padding:0.1,grid:{type:1,size:config.grid,distance:1,units:'m'},...sceneImage(config.src,game),navigation:false,flags:{[ID]:{arena:{eventId:event.id,mapId:config.id}}}});
 }
 
 /** Prepara ou reconstrói somente os Tokens e o Combate pertencentes a esta prova. */
@@ -107,8 +126,9 @@ export async function prepareDuelArena(event,{game=globalThis.game,SceneClass,Co
 export async function openArena(sceneId,{game=globalThis.game}={}){
   if(!game.user?.isGM)throw Error('Somente a Mestra pode abrir a arena.');
   const scene=actorById(game.scenes,sceneId);if(!scene)throw Error('A cena desta batalha não existe mais.');
-  await scene.activate?.();
-  await scene.view?.();
+  await restoreSceneImage(scene,game);
+  // Ativar já leva todos para a cena; pedir para ver ao mesmo tempo gera aviso de carregamento.
+  if(scene.active)await scene.view?.();else await scene.activate?.();
   return scene;
 }
 
@@ -120,6 +140,6 @@ export async function prepareGameScene(gameId,{game=globalThis.game,SceneClass}=
   if(existing)return {sceneId:existing.id,gameId};
   const Source=SceneClass??globalThis.Scene??globalThis.foundry?.documents?.Scene;
   if(!Source?.create)throw Error('A API de Cenas do Foundry não está disponível.');
-  const scene=await Source.create({name:config.title,width:config.width,height:config.height,padding:0.1,grid:{type:1,size:config.grid,distance:1,units:'m'},background:{src:config.src},navigation:false,flags:{[ID]:{gameScene:{gameId,notes:config.notes}}}});
+  const scene=await Source.create({name:config.title,width:config.width,height:config.height,padding:0.1,grid:{type:1,size:config.grid,distance:1,units:'m'},...sceneImage(config.src,game),navigation:false,flags:{[ID]:{gameScene:{gameId,notes:config.notes}}}});
   return {sceneId:scene.id,gameId};
 }

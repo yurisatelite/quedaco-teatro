@@ -31,7 +31,7 @@ export function createTheatreApp(store) {
         const form=event.target.closest('[data-qt-form]');
         if(!form)return;event.preventDefault();
         if(!form.reportValidity())return;
-        void report(()=>this.submit(form));
+        void report(()=>this.submit(form,event.submitter));
       },{signal});
       this.element.addEventListener('input',event=>{
         this.updateBetReturn(event.target.closest('[data-qt-bet]'));
@@ -100,6 +100,10 @@ export function createTheatreApp(store) {
             const {openArena}=await import('./arena.mjs');await openArena(sceneId,{game});
           }
           else if(action==='edit-entry') {await this.editEntry(id);}
+          else if(action==='fight') {await this.fight(id);}
+          else if(action==='replay-intro') {
+            const {replayIntro}=await import('./fight.mjs');await replayIntro(store.read().events.find(row=>row.id===id),{game});return;
+          }
           else if(action==='settle') {
             const winner=target.dataset.winner==='void'?'void':Number(target.dataset.winner);
             const event=store.read().events.find(ev=>ev.id===id);
@@ -173,7 +177,17 @@ export function createTheatreApp(store) {
         this.dirty=false;await this.render({force:true});
       }finally{this.busy=false;}
     }
-    async submit(form) {
+    async fight(id) {
+      const state=store.read(),event=state.events.find(row=>row.id===id);
+      if(!event)throw Error('Luta indisponível.');
+      const {runFight}=await import('./fight.mjs');
+      await runFight(event,{game,state,onLive:async setup=>{
+        await store.mutate(s=>{Object.assign(s.events.find(row=>row.id===id).duel,setup);startDuel(s,id);},state.revision);
+        if(store.published())await store.publish();
+      }});
+      this.notice='Luta em andamento. Os turnos estão na aba de combate.';
+    }
+    async submit(form,submitter) {
       if(form.dataset.qtForm==='member'){
         if(this.busy)return;this.busy=true;
         try{const request=Object.fromEntries(new FormData(form));await this.sendMemberRequest(request);this.dirty=false;this.notice='Solicitação enviada ao mestre conectado.';await this.render({force:true});}finally{this.busy=false;}return;
@@ -182,7 +196,7 @@ export function createTheatreApp(store) {
       try {
         const data=new FormData(form),values=Object.fromEntries(data), action=form.dataset.qtForm;
         values.side0ActorIds=data.getAll('side0ActorIds');values.side1ActorIds=data.getAll('side1ActorIds');
-        await store.mutate(async s=>{
+        const saved=await store.mutate(async s=>{
           syncParticipants(s,game.actors);
           if(action==='event-participants')editEventParticipants(s,values.eventId,values,{actors:Array.from(game.actors??[])});
           if(action==='circuit-events'){
@@ -221,6 +235,9 @@ export function createTheatreApp(store) {
             Object.assign(s,{crowd,mood:required(values.mood),currency:required(values.currency),announcement:values.announcement,notes:values.notes});
           }
         },this.revision);
+        if(action==='circuit-events'&&submitter?.value==='fight'){
+          this.dirty=false;await this.fight(saved.events.at(-1).id);await this.render({force:true});return;
+        }
         const announce=action==='circuit-events'&&Boolean(store.published());
         if(announce)await store.publish();
         this.dirty=false;this.notice=announce?'Luta aberta. Os jogadores já podem apostar.':action==='circuit-events'?'Luta aberta. Use “Mostrar para os jogadores” para liberar as apostas.':'Salvo na direção. Use “Mostrar para os jogadores” para atualizar o cartaz.';

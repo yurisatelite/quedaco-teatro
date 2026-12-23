@@ -1,3 +1,11 @@
+# 0.14.0
+
+- **FIGHT!**: ao começar um duelo, todos os jogadores conectados veem os dois Tokens lado a lado, com "FIGHT!" no meio. Em seguida o mapa do Anel aparece, o jogo sai da pausa e o combate começa na rodada 1.
+- "FIGHT! · Lutar agora" começa direto da escolha dos lutadores; "Abrir luta para apostas" mantém o fluxo com apostas. "Repetir apresentação" mostra a tela de novo sem mexer nos turnos.
+- Clique ou Esc pula a apresentação só na própria tela.
+- Corrige os mapas do Teatro, que nasciam sem imagem no Foundry 14. Cenas antigas sem imagem são consertadas ao abrir.
+- A plateia vê a arena inteira, mesmo sem Token no mapa.
+
 # 0.13.0
 
 - A janela passa a ter só **Participar** e **Apostar**. Dossiê, Equipes, Jogos, Visão geral e as outras modalidades saem da interface, sem apagar dados.

@@ -2,6 +2,7 @@ import {ID} from './model.mjs';
 import {createStore} from './store.mjs';
 import {createTheatreApp} from './app.mjs';
 import {connectMembership} from './membership.mjs';
+import {playIntro} from './fight.mjs';
 let app,store;
 export async function openTheatre() {
   if(!app)throw Error('O Teatro ainda está inicializando.');
@@ -32,6 +33,15 @@ for(const hook of ['createJournalEntry','updateJournalEntry'])Hooks.on(hook,doc=
   if(doc.flags?.[ID]?.role==='publication')void app?.refreshPublication({show:Boolean(doc.flags[ID].publication?.active)}).catch(err=>ui.notifications.error(err.message));
 });
 Hooks.on('deleteJournalEntry',doc=>{if(doc.flags?.[ID]?.role==='publication')void app?.refreshPublication().catch(err=>ui.notifications.error(err.message));});
+// A luta começa em todas as telas; no fim, o mapa fica livre e a ordem de turnos aparece.
+Hooks.on('updateCombat',(combat,changes)=>{
+  // `changes` traz só a diferença; ao repetir, os lutadores não vêm de novo.
+  if(!foundry.utils.hasProperty(changes,`flags.${ID}.intro`))return;
+  void playIntro(combat.flags[ID].intro).then(async()=>{
+    if(app?.rendered&&!app.minimized)await app.minimize();
+    ui.sidebar?.expand?.();ui.sidebar?.changeTab?.('combat','primary');
+  }).catch(error=>console.error(ID,error));
+});
 Hooks.on('renderJournalDirectory',(_app,element)=>{
   const root=element instanceof HTMLElement?element:element?.[0];
   const header=root?.querySelector('.header-actions')??root?.querySelector('.directory-header');
